@@ -3,7 +3,7 @@ import { fetchMatchQuestions } from '../services/QuestionService'
 import { rewardsForOutcome } from '../lib/economy'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { ROUND_SECONDS, TOTAL_ROUNDS, scoreForElapsed } from '../lib/scoring'
-import { flushTelemetry } from '../lib/telemetry'
+import { flushTelemetry, loadPendingTelemetry, savePendingTelemetry } from '../lib/telemetry'
 import type {
   GamePhase,
   LastMatchSummary,
@@ -150,7 +150,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   matchesPlayed: profile.matchesPlayed,
   registrationPromptSeen: profile.registrationPromptSeen,
   showRegistrationModal: false,
-  telemetryQueue: [],
+  telemetryQueue: loadPendingTelemetry(),
   lastMatch: null,
   ...playDefaults,
 
@@ -184,6 +184,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (state.phase !== 'matchmaking' || state.questions.length < TOTAL_ROUNDS) {
       return false
     }
+    // Bank anything left over from a match the player refreshed out of.
+    flushTelemetry(state.telemetryQueue)
     set({
       phase: 'playing',
       roundPhase: 'answering',
@@ -221,13 +223,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
       isCorrect: correct,
       timestamp: Date.now(),
     }
+    const telemetryQueue = [...state.telemetryQueue, event]
+    savePendingTelemetry(telemetryQueue)
     set({
       playerChoice: index,
       playerCorrect: correct,
       playerPointsThisRound: points,
       playerScore: state.playerScore + points,
       shakeToken: correct ? state.shakeToken : state.shakeToken + 1,
-      telemetryQueue: [...state.telemetryQueue, event],
+      telemetryQueue,
     })
     const merged = { ...get() }
     if (merged.botChoice !== null) {

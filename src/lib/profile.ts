@@ -1,4 +1,5 @@
 import { STARTING_MMR, STARTING_XP } from './economy'
+import { asFiniteNumber, isRecord, readJSON, writeJSON } from './storage'
 
 const PROFILE_KEY = 'trivia-arena-profile'
 
@@ -16,27 +17,21 @@ const defaults: PlayerProfile = {
   registrationPromptSeen: false,
 }
 
-export function loadProfile(): PlayerProfile {
-  if (typeof window === 'undefined') return { ...defaults }
-  try {
-    const raw = window.localStorage.getItem(PROFILE_KEY)
-    if (!raw) return { ...defaults }
-    const parsed = JSON.parse(raw) as Partial<PlayerProfile>
-    return {
-      playerXP: typeof parsed.playerXP === 'number' ? parsed.playerXP : defaults.playerXP,
-      playerMMR: typeof parsed.playerMMR === 'number' ? parsed.playerMMR : defaults.playerMMR,
-      matchesPlayed: typeof parsed.matchesPlayed === 'number' ? parsed.matchesPlayed : defaults.matchesPlayed,
-      registrationPromptSeen:
-        typeof parsed.registrationPromptSeen === 'boolean'
-          ? parsed.registrationPromptSeen
-          : defaults.registrationPromptSeen,
-    }
-  } catch {
-    return { ...defaults }
+/** Keeps a hand-edited or half-written profile from producing NaN in the UI. */
+function revive(value: unknown): PlayerProfile | null {
+  if (!isRecord(value)) return null
+  return {
+    playerXP: Math.max(0, Math.round(asFiniteNumber(value.playerXP, defaults.playerXP))),
+    playerMMR: Math.max(0, Math.round(asFiniteNumber(value.playerMMR, defaults.playerMMR))),
+    matchesPlayed: Math.max(0, Math.round(asFiniteNumber(value.matchesPlayed, defaults.matchesPlayed))),
+    registrationPromptSeen: value.registrationPromptSeen === true,
   }
 }
 
-export function saveProfile(profile: PlayerProfile) {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+export function loadProfile(): PlayerProfile {
+  return readJSON(PROFILE_KEY, revive) ?? { ...defaults }
+}
+
+export function saveProfile(profile: PlayerProfile): boolean {
+  return writeJSON(PROFILE_KEY, profile)
 }

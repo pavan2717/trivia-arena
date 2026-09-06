@@ -1,5 +1,7 @@
 import { CATEGORIES as SHIPPED_CATEGORIES, SUBTOPICS as SHIPPED_SUBTOPICS } from '../data/mockData'
+import { themeForGradient } from './arenaThemes'
 import { removeImportedQuestionsFor } from './csv'
+import { asString, isRecord, readJSON, writeJSON } from './storage'
 import type { Category, SubTopic } from '../types'
 
 const CATALOG_KEY = 'trivia-arena-catalog'
@@ -16,23 +18,69 @@ function shipped(): Catalog {
   }
 }
 
-export function loadCatalog(): Catalog {
-  if (typeof window === 'undefined') return shipped()
-  try {
-    const raw = window.localStorage.getItem(CATALOG_KEY)
-    if (!raw) return shipped()
-    const parsed = JSON.parse(raw) as Partial<Catalog>
-    if (!Array.isArray(parsed.categories) || !Array.isArray(parsed.subTopics)) return shipped()
-    return { categories: parsed.categories, subTopics: parsed.subTopics }
-  } catch {
-    return shipped()
+function reviveCategory(value: unknown): Category | null {
+  if (!isRecord(value)) return null
+  const id = asString(value.id)
+  const name = asString(value.name)
+  if (!id || !name) return null
+  // Snap the palette back onto a known preset so the Tailwind classes we emit
+  // are guaranteed to exist in the compiled stylesheet.
+  const theme = themeForGradient(asString(value.gradient) ?? '')
+  return {
+    id,
+    name,
+    emoji: asString(value.emoji) ?? '🏛️',
+    tagline: typeof value.tagline === 'string' ? value.tagline : '',
+    blurb: typeof value.blurb === 'string' ? value.blurb : '',
+    gradient: theme.gradient,
+    glow: theme.glow,
+    ink: theme.ink,
   }
 }
 
-function persist(catalog: Catalog): Catalog {
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog))
+function reviveSubTopic(value: unknown): SubTopic | null {
+  if (!isRecord(value)) return null
+  const id = asString(value.id)
+  const categoryId = asString(value.categoryId)
+  const name = asString(value.name)
+  if (!id || !categoryId || !name) return null
+  const medium = value.medium === 'movies' || value.medium === 'series' ? value.medium : undefined
+  return {
+    id,
+    categoryId,
+    name,
+    blurb: typeof value.blurb === 'string' ? value.blurb : '',
+    ...(medium ? { medium } : {}),
   }
+}
+
+function dedupe<T extends { id: string }>(entries: T[]): T[] {
+  return [...new Map(entries.map((entry) => [entry.id, entry])).values()]
+}
+
+/**
+ * A single malformed entry drops that entry rather than the whole catalog, so a
+ * partially corrupt write can never send the operator back to the shipped set.
+ */
+function reviveCatalog(value: unknown): Catalog | null {
+  if (!isRecord(value)) return null
+  if (!Array.isArray(value.categories) || !Array.isArray(value.subTopics)) return null
+  return {
+    categories: dedupe(
+      value.categories.map(reviveCategory).filter((entry): entry is Category => entry !== null),
+    ),
+    subTopics: dedupe(
+      value.subTopics.map(reviveSubTopic).filter((entry): entry is SubTopic => entry !== null),
+    ),
+  }
+}
+
+export function loadCatalog(): Catalog {
+  return readJSON(CATALOG_KEY, reviveCatalog) ?? shipped()
+}
+
+function persist(catalog: Catalog): Catalog {
+  writeJSON(CATALOG_KEY, catalog)
   return catalog
 }
 

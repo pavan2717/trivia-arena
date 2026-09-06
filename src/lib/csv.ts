@@ -1,3 +1,4 @@
+import { asString, isRecord, readJSON, removeKey, writeJSON } from './storage'
 import type { Category, Question, SubTopic } from '../types'
 
 const BANK_KEY = 'trivia-arena-imported-questions'
@@ -188,34 +189,67 @@ export function analyzeCsv(
   return { rows, valid, errorCount: rows.length - valid.length, hasHeader }
 }
 
-export function loadImportedQuestions(): Question[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const raw = window.localStorage.getItem(BANK_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as Question[]
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
+/** Rejects rows that would crash the arena: bad option count, out-of-range answer. */
+function reviveQuestion(value: unknown): Question | null {
+  if (!isRecord(value)) return null
+  const id = asString(value.id)
+  const categoryId = asString(value.categoryId)
+  const prompt = asString(value.prompt)
+  if (!id || !categoryId || !prompt) return null
+
+  if (!Array.isArray(value.options) || value.options.length !== 4) return null
+  const [a, b, c, d] = value.options.map((option) => asString(option))
+  if (!a || !b || !c || !d) return null
+
+  const correctIndex = value.correctIndex
+  if (correctIndex !== 0 && correctIndex !== 1 && correctIndex !== 2 && correctIndex !== 3) {
+    return null
+  }
+
+  const medium = value.medium === 'movies' || value.medium === 'series' ? value.medium : undefined
+  const season = typeof value.season === 'number' && Number.isFinite(value.season) ? value.season : undefined
+  const episode =
+    typeof value.episode === 'number' && Number.isFinite(value.episode) ? value.episode : undefined
+
+  return {
+    id,
+    categoryId,
+    prompt,
+    options: [a, b, c, d],
+    correctIndex,
+    subTopicId: asString(value.subTopicId) ?? undefined,
+    medium,
+    season,
+    episode,
   }
 }
 
+export function loadImportedQuestions(): Question[] {
+  return (
+    readJSON(BANK_KEY, (value) =>
+      Array.isArray(value)
+        ? value.map(reviveQuestion).filter((entry): entry is Question => entry !== null)
+        : null,
+    ) ?? []
+  )
+}
+
 export function clearImportedQuestions() {
-  window.localStorage.removeItem(BANK_KEY)
+  removeKey(BANK_KEY)
 }
 
 export function removeImportedQuestionsFor(categoryId: string) {
-  if (typeof window === 'undefined') return
   const remaining = loadImportedQuestions().filter((question) => question.categoryId !== categoryId)
-  window.localStorage.setItem(BANK_KEY, JSON.stringify(remaining))
+  writeJSON(BANK_KEY, remaining)
 }
 
-export function saveImportedQuestions(questions: Question[]) {
+/** Returns false when the browser refused the write (quota or blocked storage). */
+export function saveImportedQuestions(questions: Question[]): boolean {
   const byId = new Map(loadImportedQuestions().map((q) => [q.id, q]))
   for (const question of questions) {
     byId.set(question.id, question)
   }
-  window.localStorage.setItem(BANK_KEY, JSON.stringify([...byId.values()]))
+  return writeJSON(BANK_KEY, [...byId.values()])
 }
 
 export const CSV_TEMPLATE = `id,categoryId,prompt,a,b,c,d,correctIndex,subTopicId,medium,season,episode

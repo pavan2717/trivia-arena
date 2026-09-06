@@ -12,7 +12,7 @@ interface QuestionImporterProps {
 
 export function QuestionImporter({ onImported, onPreview }: QuestionImporterProps) {
   const [csv, setCsv] = useState(CSV_TEMPLATE)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [selectedLine, setSelectedLine] = useState<number | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -43,7 +43,7 @@ export function QuestionImporter({ onImported, onPreview }: QuestionImporterProp
   const readFile = async (file: File) => {
     const text = await file.text()
     setCsv(text)
-    setStatus(`Loaded ${file.name} (${(file.size / 1024).toFixed(1)} KB).`)
+    setStatus({ tone: 'ok', text: `Loaded ${file.name} (${(file.size / 1024).toFixed(1)} KB).` })
     setSelectedLine(null)
     onPreview(null)
   }
@@ -60,10 +60,18 @@ export function QuestionImporter({ onImported, onPreview }: QuestionImporterProp
       setStatus(null)
       return
     }
-    saveImportedQuestions(analysis.valid)
+    const saved = saveImportedQuestions(analysis.valid)
     onImported()
     setStatus(
-      `Committed ${analysis.valid.length} question${analysis.valid.length === 1 ? '' : 's'} to the live bank.`,
+      saved
+        ? {
+            tone: 'ok',
+            text: `Committed ${analysis.valid.length} question${analysis.valid.length === 1 ? '' : 's'} to the live bank.`,
+          }
+        : {
+            tone: 'error',
+            text: 'Browser storage refused the write — the batch is too large or site data is blocked. Import in smaller batches.',
+          },
     )
   }
 
@@ -134,7 +142,16 @@ export function QuestionImporter({ onImported, onPreview }: QuestionImporterProp
         </button>
       </div>
 
-      {status && <p className="shrink-0 text-sm text-emerald-300">{status}</p>}
+      {status && (
+        <p
+          className={cn(
+            'shrink-0 text-sm',
+            status.tone === 'ok' ? 'text-emerald-300' : 'text-rose-300',
+          )}
+        >
+          {status.text}
+        </p>
+      )}
 
       <div className="min-h-[160px] flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-black/40">
         {analysis.rows.length === 0 ? (
