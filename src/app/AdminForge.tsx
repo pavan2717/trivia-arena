@@ -1,16 +1,19 @@
-import { useState } from 'react'
-import { ArrowLeft, Database, FileSpreadsheet, Activity } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Activity, ArrowLeft, Database, FileSpreadsheet, LayoutGrid } from 'lucide-react'
+import { ArenaManager } from '../admin/ArenaManager'
 import { BankPanel } from '../admin/BankPanel'
+import { LivePreview, type PreviewTarget } from '../admin/LivePreview'
 import { QuestionImporter } from '../admin/QuestionImporter'
 import { TelemetryPanel } from '../admin/TelemetryPanel'
 import { cn } from '../lib/cn'
 import { loadImportedQuestions } from '../lib/csv'
 import { CLIENT_ROUTE, navigate } from '../lib/router'
 
-type Tab = 'importer' | 'telemetry' | 'bank'
+type Tab = 'importer' | 'arenas' | 'bank' | 'telemetry'
 
 const TABS: { id: Tab; label: string; icon: typeof Database }[] = [
-  { id: 'importer', label: 'Importer', icon: FileSpreadsheet },
+  { id: 'importer', label: 'Bulk import', icon: FileSpreadsheet },
+  { id: 'arenas', label: 'Arenas', icon: LayoutGrid },
   { id: 'bank', label: 'Question bank', icon: Database },
   { id: 'telemetry', label: 'Telemetry', icon: Activity },
 ]
@@ -22,13 +25,21 @@ const TABS: { id: Tab; label: string; icon: typeof Database }[] = [
 export function AdminForge() {
   const [tab, setTab] = useState<Tab>('importer')
   const [imported, setImported] = useState(() => loadImportedQuestions())
+  const [preview, setPreview] = useState<PreviewTarget>(null)
+  const [, setCatalogVersion] = useState(0)
+
+  const onPreview = useCallback((target: PreviewTarget) => setPreview(target), [])
+  const refreshBank = useCallback(() => setImported(loadImportedQuestions()), [])
+  const onCatalogChange = useCallback(() => setCatalogVersion((v) => v + 1), [])
+
+  const showPreview = tab !== 'telemetry'
 
   return (
-    <div className="flex min-h-svh flex-col bg-zinc-950 text-zinc-200">
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
+    <div className="flex h-svh flex-col bg-zinc-950 text-zinc-200">
+      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
         <div>
           <p className="text-[11px] uppercase tracking-[0.28em] text-amber-300/80">Admin forge</p>
-          <h1 className="mt-0.5 text-xl font-semibold text-white">Question &amp; telemetry console</h1>
+          <h1 className="mt-0.5 text-lg font-semibold text-white">Content &amp; telemetry console</h1>
         </div>
         <button
           type="button"
@@ -56,14 +67,30 @@ export function AdminForge() {
         ))}
       </nav>
 
-      <main className="flex min-h-0 flex-1 flex-col p-5">
-        {tab === 'importer' && (
-          <QuestionImporter onImported={() => setImported(loadImportedQuestions())} />
+      <main
+        className={cn(
+          'grid min-h-0 flex-1 gap-4 p-4',
+          showPreview ? 'lg:grid-cols-[minmax(0,1fr)_380px]' : 'grid-cols-1',
         )}
-        {tab === 'bank' && (
-          <BankPanel imported={imported} onCleared={() => setImported(loadImportedQuestions())} />
+      >
+        <div className="flex min-h-0 flex-col">
+          {tab === 'importer' && (
+            <QuestionImporter onImported={refreshBank} onPreview={onPreview} />
+          )}
+          {tab === 'arenas' && (
+            <ArenaManager onPreview={onPreview} onCatalogChange={onCatalogChange} />
+          )}
+          {tab === 'bank' && (
+            <BankPanel imported={imported} onCleared={refreshBank} onPreview={onPreview} />
+          )}
+          {tab === 'telemetry' && <TelemetryPanel />}
+        </div>
+
+        {showPreview && (
+          <div className="hidden min-h-0 lg:flex lg:flex-col">
+            <LivePreview target={preview} />
+          </div>
         )}
-        {tab === 'telemetry' && <TelemetryPanel />}
       </main>
     </div>
   )

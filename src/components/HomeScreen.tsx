@@ -35,10 +35,7 @@ export function HomeScreen() {
   }, [])
 
   const startQuickMatch = () => {
-    const pool = categories.length > 0 ? categories : null
-    const pick = pool
-      ? pool[Math.floor(Math.random() * pool.length)]
-      : { id: 'silver-screen' }
+    const pick = categories[Math.floor(Math.random() * categories.length)]
     if (pick) void queueMatch(pick.id)
   }
 
@@ -63,6 +60,7 @@ export function HomeScreen() {
         <motion.button
           type="button"
           onClick={startQuickMatch}
+          disabled={categories.length === 0}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           className="group relative mx-auto w-full max-w-xl overflow-hidden rounded-[32px] border border-cyan-300/30 bg-gradient-to-br from-cyan-400/20 via-violet-500/10 to-black px-8 py-8 text-center shadow-[0_0_80px_rgba(34,211,238,0.22)] md:py-10"
@@ -99,6 +97,11 @@ export function HomeScreen() {
                 className="h-[220px] w-[200px] shrink-0 animate-pulse rounded-3xl border border-white/10 bg-white/5 md:h-[280px] md:w-[240px]"
               />
             ))}
+          {!loading && categories.length === 0 && (
+            <p className="py-10 text-sm text-zinc-500">
+              No arenas configured yet.
+            </p>
+          )}
           {categories.map((category) => (
             <div key={category.id} className="snap-start">
               <CategoryCard category={category} onSelect={() => setDrawerCategory(category)} />

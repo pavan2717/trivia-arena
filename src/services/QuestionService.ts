@@ -1,6 +1,7 @@
-import { CATEGORIES, QUESTIONS_BY_CATEGORY } from '../data/mockData'
+import { QUESTIONS_BY_CATEGORY } from '../data/mockData'
+import { listCategories, listSubTopics } from '../lib/catalog'
 import { loadImportedQuestions } from '../lib/csv'
-import type { Category, MatchSelection, Question } from '../types'
+import type { Category, MatchSelection, Question, SubTopic } from '../types'
 
 function wait(ms: number) {
   return new Promise<void>((resolve) => {
@@ -50,7 +51,12 @@ function scoreAgainstSelection(question: Question, selection?: MatchSelection): 
 
 export async function fetchCategories(): Promise<Category[]> {
   await wait(140 + Math.random() * 160)
-  return CATEGORIES
+  return listCategories()
+}
+
+export async function fetchSubTopics(categoryId: string): Promise<SubTopic[]> {
+  await wait(80 + Math.random() * 120)
+  return listSubTopics(categoryId)
 }
 
 export async function fetchMatchQuestions(

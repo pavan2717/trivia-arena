@@ -495,10 +495,3 @@ export const SUBTOPICS: SubTopic[] = [
   },
 ]
 
-export function subtopicsForCategory(categoryId: string, medium?: SubTopic['medium']): SubTopic[] {
-  return SUBTOPICS.filter((topic) => {
-    if (topic.categoryId !== categoryId) return false
-    if (!medium) return true
-    return topic.medium === medium
-  })
-}

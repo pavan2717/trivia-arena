@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Clapperboard, Minus, Plus, Tv, X } from 'lucide-react'
-import { subtopicsForCategory } from '../data/mockData'
+import { fetchSubTopics } from '../services/QuestionService'
 import { cn } from '../lib/cn'
-import type { Category, SilverMedium } from '../types'
+import type { Category, SilverMedium, SubTopic } from '../types'
 
 interface SubTopicDrawerProps {
   category: Category
@@ -17,15 +17,30 @@ interface SubTopicDrawerProps {
 }
 
 export function SubTopicDrawer({ category, onClose, onPlay }: SubTopicDrawerProps) {
-  const isSilver = category.id === 'silver-screen'
+  const [allTopics, setAllTopics] = useState<SubTopic[]>([])
   const [medium, setMedium] = useState<SilverMedium>('movies')
   const [season, setSeason] = useState(1)
   const [episode, setEpisode] = useState(1)
 
+  useEffect(() => {
+    let alive = true
+    void fetchSubTopics(category.id).then((data) => {
+      if (alive) setAllTopics(data)
+    })
+    return () => {
+      alive = false
+    }
+  }, [category.id])
+
+  const hasMediumSplit = useMemo(
+    () => allTopics.some((topic) => topic.medium === 'series'),
+    [allTopics],
+  )
   const topics = useMemo(() => {
-    if (!isSilver) return subtopicsForCategory(category.id)
-    return subtopicsForCategory(category.id, medium)
-  }, [category.id, isSilver, medium])
+    if (!hasMediumSplit) return allTopics
+    return allTopics.filter((topic) => topic.medium === medium)
+  }, [allTopics, hasMediumSplit, medium])
+  const isSilver = hasMediumSplit
 
   return (
     <motion.div
@@ -110,6 +125,11 @@ export function SubTopicDrawer({ category, onClose, onPlay }: SubTopicDrawerProp
         )}
 
         <ul className="mt-5 space-y-2">
+          {topics.length === 0 && (
+            <li className="rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-zinc-400">
+              No sub-sections here yet.
+            </li>
+          )}
           {topics.map((topic) => (
             <li key={topic.id}>
               <button
