@@ -1,0 +1,620 @@
+{
+  "disciplines": [
+    {
+      "id": "spirits-spice",
+      "name": "Spirits & Spice",
+      "emoji": "🥃",
+      "tagline": "Palates, proof, and heat.",
+      "blurb": "Distilleries, botanicals, and the chemistry of flavor.",
+      "gradient": "from-amber-700/80 via-orange-950/85 to-zinc-950",
+      "glow": "shadow-amber-500/25",
+      "ink": "text-amber-200"
+    },
+    {
+      "id": "silver-screen",
+      "name": "The Silver Screen",
+      "emoji": "🎬",
+      "tagline": "Frames, auteurs, immortal lines.",
+      "blurb": "Cinema as a high-stakes memory palace.",
+      "gradient": "from-rose-800/80 via-red-950/80 to-zinc-950",
+      "glow": "shadow-rose-500/25",
+      "ink": "text-rose-200"
+    },
+    {
+      "id": "earth-ecology",
+      "name": "Earth & Ecology",
+      "emoji": "🌿",
+      "tagline": "Systems that keep the planet breathing.",
+      "blurb": "Climate, biomes, and the quiet machinery of life.",
+      "gradient": "from-emerald-700/80 via-teal-950/85 to-zinc-950",
+      "glow": "shadow-emerald-500/25",
+      "ink": "text-emerald-200"
+    },
+    {
+      "id": "silicon-systems",
+      "name": "Silicon & Systems",
+      "emoji": "⚙️",
+      "tagline": "Protocols, complexity, silicon truth.",
+      "blurb": "Computation, networks, and the architecture of machines.",
+      "gradient": "from-cyan-700/75 via-indigo-950/85 to-zinc-950",
+      "glow": "shadow-cyan-500/25",
+      "ink": "text-cyan-200"
+    }
+  ],
+  "subSections": [
+    {
+      "id": "ss-golden",
+      "categoryId": "silver-screen",
+      "name": "Golden Age & Classics",
+      "blurb": "Studio-era craft, immortal lines, and the canon.",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-auteurs",
+      "categoryId": "silver-screen",
+      "name": "Auteurs & Palme",
+      "blurb": "Directors whose frames became doctrine.",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-blockbusters",
+      "categoryId": "silver-screen",
+      "name": "Blockbuster Mythology",
+      "blurb": "Scores, spectacle, and summer mythology.",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-animation",
+      "categoryId": "silver-screen",
+      "name": "Animation & Illusion",
+      "blurb": "Drawn worlds and digital firsts.",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-prestige-tv",
+      "categoryId": "silver-screen",
+      "name": "Prestige Drama",
+      "blurb": "Antiheroes, institutions, and the longform novel.",
+      "medium": "series"
+    },
+    {
+      "id": "ss-sitcoms",
+      "categoryId": "silver-screen",
+      "name": "Sitcoms & Workplace",
+      "blurb": "Half-hours, cold opens, and ensemble timing.",
+      "medium": "series"
+    },
+    {
+      "id": "ss-fantasy-tv",
+      "categoryId": "silver-screen",
+      "name": "Fantasy & Genre TV",
+      "blurb": "Worlds that run on lore and callbacks.",
+      "medium": "series"
+    },
+    {
+      "id": "ss-episode-deep",
+      "categoryId": "silver-screen",
+      "name": "Episode Deep Cut",
+      "blurb": "Bias the bank toward a season and episode.",
+      "medium": "series"
+    },
+    {
+      "id": "sp-distill",
+      "categoryId": "spirits-spice",
+      "name": "Distillation & Proof",
+      "blurb": "Stills, casks, and the angel’s share."
+    },
+    {
+      "id": "sp-heat",
+      "categoryId": "spirits-spice",
+      "name": "Spice & Heat",
+      "blurb": "Scoville, botanicals, and umami."
+    },
+    {
+      "id": "sp-wine",
+      "categoryId": "spirits-spice",
+      "name": "Wine & Champagne",
+      "blurb": "Place names that are also the law."
+    },
+    {
+      "id": "ee-climate",
+      "categoryId": "earth-ecology",
+      "name": "Climate Systems",
+      "blurb": "Carbon, El Niño, and planetary machinery."
+    },
+    {
+      "id": "ee-oceans",
+      "categoryId": "earth-ecology",
+      "name": "Oceans & Coral",
+      "blurb": "Bleaching, sinks, and saltwater memory."
+    },
+    {
+      "id": "ee-life",
+      "categoryId": "earth-ecology",
+      "name": "Keystone Life",
+      "blurb": "Species that hold a biome together."
+    },
+    {
+      "id": "si-algo",
+      "categoryId": "silicon-systems",
+      "name": "Algorithms",
+      "blurb": "Complexity, search, and Moore’s curve."
+    },
+    {
+      "id": "si-distributed",
+      "categoryId": "silicon-systems",
+      "name": "Distributed Systems",
+      "blurb": "CAP, Git, and machines in concert."
+    },
+    {
+      "id": "si-net",
+      "categoryId": "silicon-systems",
+      "name": "Networks & HTTP",
+      "blurb": "TCP, status codes, and the wire."
+    }
+  ],
+  "questions": [
+    {
+      "id": "ss-1",
+      "categoryId": "silver-screen",
+      "prompt": "Which 1941 film famously ends with the dying word “Rosebud”?",
+      "options": [
+        "Casablanca",
+        "Citizen Kane",
+        "The Maltese Falcon",
+        "Rebecca"
+      ],
+      "correctIndex": 1,
+      "subTopicId": "ss-golden",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-2",
+      "categoryId": "silver-screen",
+      "prompt": "Who directed the 2019 Palme d’Or winner Parasite?",
+      "options": [
+        "Park Chan-wook",
+        "Lee Chang-dong",
+        "Bong Joon-ho",
+        "Kim Jee-woon"
+      ],
+      "correctIndex": 2,
+      "subTopicId": "ss-auteurs",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-3",
+      "categoryId": "silver-screen",
+      "prompt": "The line “I’m going to make him an offer he can’t refuse” is from which film?",
+      "options": [
+        "Goodfellas",
+        "Scarface",
+        "The Godfather",
+        "Once Upon a Time in America"
+      ],
+      "correctIndex": 2,
+      "subTopicId": "ss-golden",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-4",
+      "categoryId": "silver-screen",
+      "prompt": "What is widely recognized as the first feature-length film made entirely with computer animation?",
+      "options": [
+        "Tron",
+        "A Bug’s Life",
+        "Toy Story",
+        "Jurassic Park"
+      ],
+      "correctIndex": 2,
+      "subTopicId": "ss-animation",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-5",
+      "categoryId": "silver-screen",
+      "prompt": "Who composed the principal themes for both Jaws and Star Wars?",
+      "options": [
+        "John Williams",
+        "Hans Zimmer",
+        "Ennio Morricone",
+        "Bernard Herrmann"
+      ],
+      "correctIndex": 0,
+      "subTopicId": "ss-blockbusters",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-6",
+      "categoryId": "silver-screen",
+      "prompt": "Which Hitchcock film stars James Stewart as a photographer confined to his apartment with a broken leg?",
+      "options": [
+        "Vertigo",
+        "Rear Window",
+        "Rope",
+        "The Man Who Knew Too Much"
+      ],
+      "correctIndex": 1,
+      "subTopicId": "ss-auteurs",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-7",
+      "categoryId": "silver-screen",
+      "prompt": "In Casablanca, Rick toasts Ilsa with which immortal line?",
+      "options": [
+        "We’ll always have Paris",
+        "Play it again, Sam",
+        "Here’s looking at you, kid",
+        "Of all the gin joints…"
+      ],
+      "correctIndex": 2,
+      "subTopicId": "ss-golden",
+      "medium": "movies"
+    },
+    {
+      "id": "ss-tv-1",
+      "categoryId": "silver-screen",
+      "prompt": "What alias does Walter White adopt as a meth cook in Breaking Bad?",
+      "options": [
+        "Heisenberg",
+        "Icarus",
+        "Prometheus",
+        "The Chemist"
+      ],
+      "correctIndex": 0,
+      "subTopicId": "ss-prestige-tv",
+      "medium": "series",
+      "season": 1,
+      "episode": 6
+    },
+    {
+      "id": "ss-tv-2",
+      "categoryId": "silver-screen",
+      "prompt": "The Sopranos is primarily set in which U.S. state?",
+      "options": [
+        "New York",
+        "New Jersey",
+        "Pennsylvania",
+        "Connecticut"
+      ],
+      "correctIndex": 1,
+      "subTopicId": "ss-prestige-tv",
+      "medium": "series",
+      "season": 1,
+      "episode": 1
+    },
+    {
+      "id": "ss-tv-3",
+      "categoryId": "silver-screen",
+      "prompt": "In Succession, which sibling says “You are not serious people”?",
+      "options": [
+        "Kendall Roy",
+        "Shiv Roy",
+        "Roman Roy",
+        "Logan Roy"
+      ],
+      "correctIndex": 3,
+      "subTopicId": "ss-prestige-tv",
+      "medium": "series",
+      "season": 4,
+      "episode": 10
+    },
+    {
+      "id": "ss-tv-4",
+      "categoryId": "silver-screen",
+      "prompt": "The Wire is a portrait of institutions in which city?",
+      "options": [
+        "Chicago",
+        "Baltimore",
+        "Detroit",
+        "Philadelphia"
+      ],
+      "correctIndex": 1,
+      "subTopicId": "ss-prestige-tv",
+      "medium": "series",
+      "season": 1,
+      "episode": 1
+    },
+    {
+      "id": "ss-tv-5",
+      "categoryId": "silver-screen",
+      "prompt": "“Winter is coming” is the motto of which Game of Thrones house?",
+      "options": [
+        "Lannister",
+        "Targaryen",
+        "Stark",
+        "Baratheon"
+      ],
+      "correctIndex": 2,
+      "subTopicId": "ss-fantasy-tv",
+      "medium": "series",
+      "season": 1,
+      "episode": 1
+    },
+    {
+      "id": "ss-tv-6",
+      "categoryId": "silver-screen",
+      "prompt": "Dunder Mifflin, in The Office, is a company that sells what?",
+      "options": [
+        "Paper",
+        "Printers",
+        "Insurance",
+        "Office furniture"
+      ],
+      "correctIndex": 0,
+      "subTopicId": "ss-sitcoms",
+      "medium": "series",
+      "season": 2,
+      "episode": 1
+    },
+    {
+      "id": "ss-tv-7",
+      "categoryId": "silver-screen",
+      "prompt": "Stranger Things is set in which fictional Indiana town?",
+      "options": [
+        "Hawkins",
+        "Haddonfield",
+        "Derry",
+        "Castle Rock"
+      ],
+      "correctIndex": 0,
+      "subTopicId": "ss-fantasy-tv",
+      "medium": "series",
+      "season": 1,
+      "episode": 1
+    },
+    {
+      "id": "sp-1",
+      "categoryId": "spirits-spice",
+      "prompt": "London dry gin must be flavored primarily with which botanical?",
+      "options": [
+        "Coriander",
+        "Juniper",
+        "Angelica",
+        "Orris root"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "sp-2",
+      "categoryId": "spirits-spice",
+      "prompt": "Authentic tequila must be distilled from which plant?",
+      "options": [
+        "Blue Weber agave",
+        "Sugarcane",
+        "Maguey espadín",
+        "Sorghum"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "sp-3",
+      "categoryId": "spirits-spice",
+      "prompt": "The Scoville scale is a measure of what?",
+      "options": [
+        "Tannin in wine",
+        "Bitterness in hops",
+        "Pungency of chili heat",
+        "Proof of spirit"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "sp-4",
+      "categoryId": "spirits-spice",
+      "prompt": "To be labeled Champagne, a sparkling wine must be produced where?",
+      "options": [
+        "Any French vineyard",
+        "The Champagne region of France",
+        "Cava country in Spain",
+        "Prosecco hills of Veneto"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "sp-5",
+      "categoryId": "spirits-spice",
+      "prompt": "Islay single malts are especially known for which character?",
+      "options": [
+        "Banana ester",
+        "Peat smoke",
+        "Heavy sherry sweetness",
+        "Unmalted corn"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "sp-6",
+      "categoryId": "spirits-spice",
+      "prompt": "The “angel’s share” refers to what?",
+      "options": [
+        "Tax paid on bottled spirit",
+        "The unused heads of a distillation run",
+        "Liquid lost to evaporation during cask aging",
+        "The first pour of a new barrel"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "sp-7",
+      "categoryId": "spirits-spice",
+      "prompt": "Who identified umami as a basic taste in the early 20th century?",
+      "options": [
+        "Louis Pasteur",
+        "Kikunae Ikeda",
+        "Harold McGee",
+        "August Escoffier"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ee-1",
+      "categoryId": "earth-ecology",
+      "prompt": "The largest active reservoir of carbon in the climate system is the…",
+      "options": [
+        "Atmosphere",
+        "Tropical rainforest biomass",
+        "Ocean",
+        "Permafrost"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "ee-2",
+      "categoryId": "earth-ecology",
+      "prompt": "Coral bleaching is most directly triggered by what stress?",
+      "options": [
+        "Sustained ocean warming",
+        "Excess dissolved oxygen",
+        "Lunar tides",
+        "Deep-sea mining noise"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ee-3",
+      "categoryId": "earth-ecology",
+      "prompt": "Earth’s ozone layer is concentrated in which atmospheric layer?",
+      "options": [
+        "Troposphere",
+        "Stratosphere",
+        "Mesosphere",
+        "Thermosphere"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ee-4",
+      "categoryId": "earth-ecology",
+      "prompt": "Which predator is a classic keystone species in Pacific kelp forests?",
+      "options": [
+        "Great white shark",
+        "Sea otter",
+        "Harbor seal",
+        "Orca"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ee-5",
+      "categoryId": "earth-ecology",
+      "prompt": "Oxygen released by photosynthesis originates primarily from which molecule?",
+      "options": [
+        "Carbon dioxide",
+        "Water",
+        "Glucose",
+        "Nitrate"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ee-6",
+      "categoryId": "earth-ecology",
+      "prompt": "Which terrestrial system stores exceptional carbon in waterlogged soils?",
+      "options": [
+        "Hot deserts",
+        "Peatlands",
+        "Alpine scree",
+        "Temperate grassland only"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ee-7",
+      "categoryId": "earth-ecology",
+      "prompt": "El Niño is a coupled ocean-atmosphere pattern centered on which ocean?",
+      "options": [
+        "Atlantic",
+        "Indian",
+        "Arctic",
+        "Pacific"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "si-1",
+      "categoryId": "silicon-systems",
+      "prompt": "Worst-case time complexity of binary search on a sorted array is…",
+      "options": [
+        "O(n)",
+        "O(log n)",
+        "O(n log n)",
+        "O(1)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "si-2",
+      "categoryId": "silicon-systems",
+      "prompt": "The CAP theorem says a distributed system cannot simultaneously guarantee all of…",
+      "options": [
+        "Caching, Auth, and Persistence",
+        "Consistency, Availability, and Partition tolerance",
+        "Concurrency, Atomicity, and Parallelism",
+        "Compression, Availability, and Performance"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "si-3",
+      "categoryId": "silicon-systems",
+      "prompt": "Git is best described as a…",
+      "options": [
+        "Centralized lock-based file server",
+        "Distributed version control system",
+        "Relational database engine",
+        "Container orchestrator"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "si-4",
+      "categoryId": "silicon-systems",
+      "prompt": "An HTTP 204 response means…",
+      "options": [
+        "Unauthorized",
+        "No Content",
+        "Temporary Redirect",
+        "Unprocessable Entity"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "si-5",
+      "categoryId": "silicon-systems",
+      "prompt": "A GPU is especially efficient at which class of work?",
+      "options": [
+        "Highly parallel numeric workloads",
+        "Serial syscall-heavy I/O",
+        "Single-threaded branching logic only",
+        "Cryptographic key storage"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "si-6",
+      "categoryId": "silicon-systems",
+      "prompt": "Compared with UDP, TCP primarily adds…",
+      "options": [
+        "Multicast by default",
+        "Reliable, ordered delivery",
+        "Zero-copy GPU paths",
+        "Built-in end-to-end encryption only"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "si-7",
+      "categoryId": "silicon-systems",
+      "prompt": "Moore’s law originally tracked transistors on a chip doubling about every…",
+      "options": [
+        "Six months",
+        "Two years",
+        "Decade",
+        "Five years"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

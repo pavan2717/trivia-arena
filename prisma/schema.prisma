@@ -1,0 +1,181 @@
+// Trivia Arena — PostgreSQL schema.
+//
+//   cd server && npm run db:migrate    # create/apply migrations
+//   cd server && npm run db:generate   # emit the client
+//
+// The connection URL lives in server/prisma.config.ts (Prisma 7 moved it out of
+// this file). Ids for Discipline, SubSection and Question are author-supplied
+// slugs ("silver-screen", "ss-auteurs", "ss-csv-1") so the Admin Forge CSV
+// importer can upsert by the same key it already uses in localStorage.
+
+// The Prisma 7 client is emitted as TypeScript source. `importFileExtension`
+// keeps the generated specifiers loadable by Node's type stripping, so the
+// plain-JS server can import it without a build step.
+generator client {
+  provider            = "prisma-client"
+  output              = "../server/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Medium {
+  MOVIES
+  SERIES
+}
+
+enum MatchEndReason {
+  COMPLETED
+  FORFEIT
+  ABANDONED
+}
+
+enum TelemetryType {
+  ANSWER_CLICKED
+  MATCH_STARTED
+  MATCH_COMPLETED
+  QUEUE_JOINED
+  QUEUE_ABANDONED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  email         String?  @unique
+  passwordHash  String?
+  xp            Int      @default(0)
+  mmr           Int      @default(1000)
+  matchesPlayed Int      @default(0)
+  isGuest       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastSeenAt    DateTime @default(now())
+
+  matchesAsPlayer1 Match[]          @relation("MatchPlayer1")
+  matchesAsPlayer2 Match[]          @relation("MatchPlayer2")
+  matchesWon       Match[]          @relation("MatchWinner")
+  telemetry        TelemetryEvent[]
+
+  @@index([mmr])
+  @@index([xp])
+}
+
+/// A top-level arena. `order` is the left-to-right sequence on the dashboard,
+/// driven by the chronology controls in the Admin Forge.
+model Discipline {
+  id        String   @id
+  name      String
+  emoji     String   @default("🏛️")
+  tagline   String   @default("")
+  blurb     String   @default("")
+  theme     String   @default("amber")
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subSections SubSection[]
+  questions   Question[]
+  matches     Match[]
+
+  @@index([order])
+}
+
+model SubSection {
+  id           String   @id
+  disciplineId String
+  name         String
+  blurb        String   @default("")
+  medium       Medium?
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
+  questions  Question[]
+  matches    Match[]
+
+  @@index([disciplineId, order])
+}
+
+model Question {
+  id            String   @id
+  disciplineId  String
+  subSectionId  String?
+  text          String
+  /// Exactly four options; `correctAnswer` is the 0-based index into this array.
+  options       String[]
+  correctAnswer Int
+  medium        Medium?
+  season        Int?
+  episode       Int?
+  /// Where the row came from: "shipped", "csv-import", "authored".
+  source        String   @default("shipped")
+  retired       Boolean  @default(false)
+  timesServed   Int      @default(0)
+  timesCorrect  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  discipline Discipline       @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
+  subSection SubSection?      @relation(fields: [subSectionId], references: [id], onDelete: SetNull)
+  telemetry  TelemetryEvent[]
+
+  @@index([disciplineId, retired])
+  @@index([subSectionId])
+}
+
+model Match {
+  id           String         @id @default(cuid())
+  player1Id    String
+  player2Id    String
+  winnerId     String?
+  player1Score Int            @default(0)
+  player2Score Int            @default(0)
+  disciplineId String?
+  subSectionId String?
+  endReason    MatchEndReason @default(COMPLETED)
+  /// Per-round log: [{ round, prompt, results: [{ playerId, choice, isCorrect, points }] }]
+  rounds       Json?
+  startedAt    DateTime       @default(now())
+  endedAt      DateTime?
+
+  player1    User             @relation("MatchPlayer1", fields: [player1Id], references: [id])
+  player2    User             @relation("MatchPlayer2", fields: [player2Id], references: [id])
+  winner     User?            @relation("MatchWinner", fields: [winnerId], references: [id])
+  discipline Discipline?      @relation(fields: [disciplineId], references: [id], onDelete: SetNull)
+  subSection SubSection?      @relation(fields: [subSectionId], references: [id], onDelete: SetNull)
+  telemetry  TelemetryEvent[]
+
+  @@index([player1Id, startedAt])
+  @@index([player2Id, startedAt])
+  @@index([startedAt])
+}
+
+model TelemetryEvent {
+  id         BigInt        @id @default(autoincrement())
+  type       TelemetryType
+  userId     String?
+  matchId    String?
+  questionId String?
+  round      Int?
+  msElapsed  Int?
+  isCorrect  Boolean?
+  /// Free-form context for event types that outgrow the typed columns.
+  payload    Json?
+  /// Client-reported moment of the interaction.
+  timestamp  DateTime
+  createdAt  DateTime      @default(now())
+
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  match    Match?    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@index([matchId])
+  @@index([questionId, isCorrect])
+}

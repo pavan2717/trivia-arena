@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Secrets and generated database client
+.env
+.env.*
+!.env.example
+server/generated
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

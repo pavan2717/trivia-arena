@@ -1,0 +1,28 @@
+{
+  "name": "trivia-arena-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Realtime 1v1 matchmaking, authoritative match clock, and persistence for Trivia Arena.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --experimental-strip-types --no-warnings=ExperimentalWarning --watch index.js",
+    "start": "node --experimental-strip-types --no-warnings=ExperimentalWarning index.js",
+    "smoke": "node scripts/smoke.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.0",
+    "socket.io-client": "^4.8.1"
+  }
+}

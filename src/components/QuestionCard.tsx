@@ -1,8 +1,8 @@
 import { OptionButton } from './OptionButton'
 
-export type OptionTone = 'idle' | 'correct' | 'wrong' | 'reveal-correct'
+type OptionTone = 'idle' | 'correct' | 'wrong' | 'reveal-correct'
 
-export function optionTone(
+function optionTone(
   index: number,
   correctIndex: number,
   playerChoice: number | null,
