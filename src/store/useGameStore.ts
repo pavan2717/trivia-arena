@@ -3,6 +3,7 @@ import { fetchMatchQuestions } from '../services/QuestionService'
 import { rewardsForOutcome } from '../lib/economy'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { ROUND_SECONDS, TOTAL_ROUNDS, scoreForElapsed } from '../lib/scoring'
+import { flushTelemetry } from '../lib/telemetry'
 import type {
   GamePhase,
   LastMatchSummary,
@@ -43,7 +44,6 @@ interface GameState {
   telemetryQueue: TelemetryEvent[]
   lastMatch: LastMatchSummary | null
   economyApplied: boolean
-  questionBankEpoch: number
 }
 
 interface GameActions {
@@ -57,7 +57,6 @@ interface GameActions {
   goHome: () => void
   rematch: () => void
   dismissRegistrationModal: () => void
-  bumpQuestionBank: () => void
 }
 
 type GameStore = GameState & GameActions
@@ -153,7 +152,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   showRegistrationModal: false,
   telemetryQueue: [],
   lastMatch: null,
-  questionBankEpoch: 0,
   ...playDefaults,
 
   queueMatch: async (categoryId: string, selection?: MatchSelection) => {
@@ -344,7 +342,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       mmrDelta: rewards.mmr,
     }
 
-    console.table(state.telemetryQueue)
+    flushTelemetry(state.telemetryQueue)
 
     const nextSlice = {
       playerXP,
@@ -391,9 +389,5 @@ export const useGameStore = create<GameStore>((set, get) => ({
   dismissRegistrationModal: () => {
     set({ showRegistrationModal: false, registrationPromptSeen: true })
     persistSlice(get())
-  },
-
-  bumpQuestionBank: () => {
-    set({ questionBankEpoch: get().questionBankEpoch + 1 })
   },
 }))

@@ -3,9 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Settings, Swords, Zap } from 'lucide-react'
 import { fetchCategories } from '../services/QuestionService'
 import { displayLevel } from '../lib/economy'
+import { ADMIN_ROUTE, navigate } from '../lib/router'
 import { useGameStore } from '../store/useGameStore'
 import type { Category } from '../types'
-import { AdminImporter } from './AdminImporter'
 import { CategoryCard } from './CategoryCard'
 import { SubTopicDrawer } from './SubTopicDrawer'
 
@@ -14,12 +14,10 @@ export function HomeScreen() {
   const error = useGameStore((s) => s.error)
   const playerXP = useGameStore((s) => s.playerXP)
   const playerMMR = useGameStore((s) => s.playerMMR)
-  const questionBankEpoch = useGameStore((s) => s.questionBankEpoch)
   const matchesPlayed = useGameStore((s) => s.matchesPlayed)
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [drawerCategory, setDrawerCategory] = useState<Category | null>(null)
-  const [adminOpen, setAdminOpen] = useState(false)
   const level = displayLevel(playerXP, matchesPlayed)
 
   useEffect(() => {
@@ -34,7 +32,7 @@ export function HomeScreen() {
     return () => {
       alive = false
     }
-  }, [questionBankEpoch])
+  }, [])
 
   const startQuickMatch = () => {
     const pool = categories.length > 0 ? categories : null
@@ -113,9 +111,9 @@ export function HomeScreen() {
         <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-600">Arena OS · local bank</p>
         <button
           type="button"
-          onClick={() => setAdminOpen(true)}
+          onClick={() => navigate(ADMIN_ROUTE)}
           className="rounded-full border border-white/5 p-2 text-zinc-600 transition hover:border-white/15 hover:text-zinc-300"
-          aria-label="Open question importer"
+          aria-label="Open admin forge"
         >
           <Settings className="h-3.5 w-3.5" />
         </button>
@@ -133,9 +131,6 @@ export function HomeScreen() {
             }}
           />
         )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {adminOpen && <AdminImporter onClose={() => setAdminOpen(false)} />}
       </AnimatePresence>
     </div>
   )

@@ -116,6 +116,10 @@ export function loadImportedQuestions(): Question[] {
   }
 }
 
+export function clearImportedQuestions() {
+  window.localStorage.removeItem(BANK_KEY)
+}
+
 export function saveImportedQuestions(questions: Question[]) {
   const existing = loadImportedQuestions()
   const byId = new Map(existing.map((q) => [q.id, q]))
